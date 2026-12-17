@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>X Comment Generator - Perth x Burberry</title>
+  <style>
+    :root {
+      --primary: #0d3b66;
+      --primary-dark: #082844;
+      --bg: #f7f9fc;
+      --card: #ffffff;
+      --text: #1a1a1a;
+      --text-secondary: #4a5568;
+      --border: #e2e8f0;
+      --success: #38a169;
+      --light: #edf2f7;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .counter {
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 20px;
+      padding: 12px;
+      background: var(--light);
+      border-radius: 12px;
+    }
+
+    .preview-label {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .preview-box {
+      background: #fafafa;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      height: 160px;
+      width: 100%;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 0.95rem;
+      color: var(--text);
+      margin-bottom: 20px;
+      line-height: 1.55;
+    }
+
+    .preview-box.empty {
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-style: italic;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-direction: row;
+      gap: 12px;
+      width: 100%;
+    }
+
+    button {
+      flex: 1;
+      padding: 14px 12px;
+      border: none;
+      border-radius: 9999px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+    }
+
+    .btn-secondary:hover {
+      background: var(--light);
+    }
+
+    .shortcut-note {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-top: 16px;
+      padding: 10px;
+      background: var(--light);
+      border-radius: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #1a1a1a;
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 9999px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 1000;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.success {
+      background: var(--success);
+    }
+
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>X Comment Generator</h1>
+      <p class="subtitle">Perth x Burberry</p>
+    </header>
+
+    <div class="card">
+      <div class="counter" id="counter">Đã copy: 0 comment</div>
+
+      <div class="preview-label">Comment vừa tạo</div>
+      <div class="preview-box empty" id="preview">Nhấn nút bên dưới để tạo comment</div>
+
+      <div class="btn-group">
+        <button class="btn-primary" id="btnGenerate">Tạo và sao chép</button>
+        <button class="btn-secondary" id="btnPost">Tạo + đăng lên X</button>
+      </div>
+
+      <div class="shortcut-note">
+        Phím tắt: Space để "Tạo + đăng lên X"
+      </div>
+    </div>
+
+    <footer>
+      Tất cả comment được tạo ngẫu nhiên · Không lưu dữ liệu cá nhân
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ============ DATA & TEMPLATES ============
+    const topics = {
+      visual: {
+        en: [
+          "The visual of Perth at this Burberry event is absolutely stunning.",
+          "Perth's visuals never disappoint. So clean and captivating.",
+          "Loving the overall visual direction with Perth here.",
+          "Perth looks incredibly polished in every frame.",
+          "The visual presence of Perth is next level.",
+          "Such a strong visual presence from Perth.",
+          "Perth's look at this event is pure perfection.",
+          "Every shot with Perth feels cinematic.",
+          "The visual aesthetic around Perth is so refined.",
+          "Perth brings such elegant visuals to the event."
+        ],
+        th: [
+          "วิชวลของ Perth ในงาน Burberry นี้สวยมากจริงๆ",
+          "Perth ดูดีและมีวิชวลที่โดดเด่นมาก",
+          "ชอบวิชวลของ Perth ในงานนี้สุดๆ",
+          "Perth มีภาพลักษณ์ที่ดูแพงและน่าสนใจ",
+          "วิชวล Perth ในครั้งนี้คมและสวยมาก",
+          "Perth ดูมีออร่าในทุกเฟรม",
+          "ภาพรวมวิชวลของ Perth น่าประทับใจมาก",
+          "Perth ทำวิชวลออกมาได้สวยและมีระดับ",
+          "ชอบโทนวิชวลของ Perth ในงานนี้",
+          "Perth มีวิชวลที่ดูดีและเข้ากับแบรนด์มาก"
+        ],
+        ja: [
+          "BurberryイベントでのPerthのビジュアルが本当に素敵です。",
+          "Perthの映像美が印象的すぎる。",
+          "今回のPerthのビジュアル最高です。",
+          "Perthの見た目の完成度が高い。",
+          "Perthのビジュアルセンスが光ってる。",
+          "Perthの画面映えがすごい。",
+          "このイベントのPerthのビジュアル好き。",
+          "Perthのビジュアルが洗練されてる。",
+          "Perthの映像がとても美しい。",
+          "Perthのビジュアルクオリティが高い。"
+        ],
+        ko: [
+          "Burberry 이벤트에서 Perth 비주얼이 정말 멋있어요.",
+          "이번 Perth 비주얼 최고예요.",
+          "Perth 비주얼이 너무 세련됐어요.",
+          "Perth 화보 같은 비주얼 좋아해요.",
+          "Perth 비주얼 완성도가 높네요.",
+          "Perth 화면 장악력이 대단해요.",
+          "이번 Perth 비주얼 인상 깊어요.",
+          "Perth 비주얼이 깔끔하고 좋아요.",
+          "Perth 비주얼 감각이 뛰어나요.",
+          "Perth 비주얼이 계속 보고 싶어요."
+        ],
+        zh: [
+          "Perth在这次Burberry活动的视觉太好看了。",
+          "Perth的画面感真的很强。",
+          "喜欢Perth这次的整体视觉。",
+          "Perth的造型和画面都很精致。",
+          "Perth的视觉效果很出色。",
+          "Perth这次的视觉呈现很高级。",
+          "Perth的镜头感很好看。",
+          "这次Perth的视觉氛围很棒。",
+          "Perth的视觉风格很吸引人。",
+          "Perth的画面质感很不错。"
+        ],
+        id: [
+          "Visual Perth di acara Burberry ini keren banget.",
+          "Perth punya visual yang sangat menarik.",
+          "Suka banget visual Perth kali ini.",
+          "Perth terlihat sangat polished di setiap frame.",
+          "Visual presence Perth luar biasa.",
+          "Perth bawa visual yang elegan.",
+          "Tampilan visual Perth sangat refined.",
+          "Setiap shot Perth terasa cinematic.",
+          "Aesthetic visual Perth bagus sekali.",
+          "Perth punya presence visual yang kuat."
+        ],
+        es: [
+          "El visual de Perth en este evento Burberry es impresionante.",
+          "Perth luce increíble en cada toma.",
+          "Me encanta el visual de Perth aquí.",
+          "Perth tiene una presencia visual muy fuerte.",
+          "El aspecto visual de Perth es de otro nivel.",
+          "Perth se ve tan pulido en este evento.",
+          "El visual de Perth es simplemente perfecto.",
+          "Cada frame con Perth se siente cinematográfico.",
+          "La estética visual de Perth es muy refinada.",
+          "Perth aporta un visual elegante al evento."
+        ],
+        fr: [
+          "Le visuel de Perth à cet événement Burberry est magnifique.",
+          "Perth a un visuel vraiment captivant.",
+          "J'adore le visuel de Perth ici.",
+          "Perth a une présence visuelle très forte.",
+          "Le look visuel de Perth est au top.",
+          "Perth est tellement soigné dans chaque plan.",
+          "Le visuel de Perth est tout simplement parfait.",
+          "Chaque plan avec Perth a un côté cinématographique.",
+          "L'esthétique visuelle de Perth est raffinée.",
+          "Perth apporte un visuel élégant à l'événement."
+        ]
+      },
+      handsome: {
+        en: [
+          "Perth looks so handsome at this Burberry event.",
+          "Perth's handsomeness is undeniable here.",
+          "Perth is looking incredibly sharp and handsome.",
+          "That handsome energy from Perth is strong.",
+          "Perth's good looks are on full display.",
+          "Perth never fails to look handsome.",
+          "The handsomeness of Perth at this event is next level.",
+          "Perth is radiating handsome vibes throughout.",
+          "Simply put, Perth looks extremely handsome.",
+          "Perth's handsome face is such a highlight."
+        ],
+        th: [
+          "Perth หล่อมากในงาน Burberry นี้",
+          "ความหล่อของ Perth ชัดเจนมาก",
+          "หล่อมากเลย Perth ในงานนี้",
+          "Perth มีความหล่อที่โดดเด่นชัดเจน",
+          "Perth หล่อขึ้นทุกครั้งที่เห็น",
+          "ความหล่อของ Perth ในครั้งนี้ชัดมาก",
+          "Perth ดูหล่อและเท่ในทุกมุม",
+          "ชอบความหล่อของ Perth ในงานนี้",
+          "Perth มีหน้าตาที่หล่อและดูแพง",
+          "Perth หล่อแบบมีออร่าจริงๆ"
+        ],
+        ja: [
+          "BurberryイベントでPerthが本当にハンサムに見えます。",
+          "Perthのイケメン度がすごい。",
+          "今回のPerthは特にハンサム。",
+          "Perthのルックスが輝いてる。",
+          "Perthのハンサムさが際立ってる。",
+          "Perthはいつ見てもハンサム。",
+          "このイベントのPerthはカッコよすぎる。",
+          "Perthの整った顔立ちが魅力的。",
+          "Perthのハンサムオーラが強い。",
+          "Perthのイケメンぶりが印象的。"
+        ],
+        ko: [
+          "Burberry 이벤트에서 Perth가 정말 잘생겼어요.",
+          "Perth 잘생긴 거 인정입니다.",
+          "Perth 잘생긴 거 너무 좋아요.",
+          "Perth 이번에도 훈훈하네요.",
+          "Perth 얼굴이 정말 잘생겼어요.",
+          "Perth 핸섬함이 돋보여요.",
+          "이번 Perth 외모 최고예요.",
+          "Perth 잘생긴 매력이 강해요.",
+          "Perth 비주얼이 계속 눈길을 끌어요.",
+          "Perth 잘생긴 에너지가 느껴져요."
+        ],
+        zh: [
+          "Perth在这次Burberry活动看起来好帅。",
+          "Perth的颜真的很能打。",
+          "Perth的帅气完全藏不住。",
+          "这次Perth的颜值很高。",
+          "Perth的脸真的很耐看。",
+          "Perth一直都很帅。",
+          "这次活动里的Perth特别帅。",
+          "Perth的帅气气质很突出。",
+          "Perth的颜值是亮点。",
+          "Perth的帅是实打实的。"
+        ],
+        id: [
+          "Perth kelihatan ganteng banget di acara Burberry ini.",
+          "Ketampanan Perth nggak perlu diragukan.",
+          "Perth terlihat sangat sharp dan ganteng.",
+          "Aura ganteng Perth kuat sekali.",
+          "Perth selalu tampil ganteng.",
+          "Ketampanan Perth di acara ini next level.",
+          "Perth radiasi vibe ganteng sepanjang waktu.",
+          "Sederhananya, Perth sangat ganteng.",
+          "Wajah ganteng Perth jadi highlight.",
+          "Perth punya look yang sangat handsome."
+        ],
+        es: [
+          "Perth se ve muy guapo en este evento Burberry.",
+          "La belleza de Perth es innegable aquí.",
+          "Perth luce increíblemente atractivo.",
+          "Esa energía guapa de Perth es fuerte.",
+          "Perth nunca falla en verse guapo.",
+          "La atractividad de Perth en este evento es de otro nivel.",
+          "Perth irradia vibes guapas todo el tiempo.",
+          "Simplemente, Perth se ve extremadamente guapo.",
+          "El rostro guapo de Perth es un gran destacado.",
+          "Perth tiene un look realmente handsome."
+        ],
+        fr: [
+          "Perth est vraiment beau à cet événement Burberry.",
+          "La beauté de Perth est indéniable ici.",
+          "Perth a l'air incroyablement séduisant.",
+          "Cette énergie handsome de Perth est forte.",
+          "Perth ne rate jamais d'être beau.",
+          "Le charme de Perth à cet événement est au top.",
+          "Perth irradie des vibes séduisantes.",
+          "Tout simplement, Perth est extrêmement beau.",
+          "Le visage de Perth est un vrai point fort.",
+          "Perth a un look vraiment handsome."
+        ]
+      },
+      outfitBrand: {
+        en: [
+          "The way Perth wears Burberry outfits makes the already beautiful designs even more captivating.",
+          "Perth elevates the Burberry pieces with his presence.",
+          "Loving how Perth styles the Burberry designs.",
+          "Perth makes those Burberry outfits look even better.",
+          "The Burberry designs look stunning on Perth.",
+          "Perth brings the Burberry pieces to life.",
+          "How Perth wears Burberry is simply captivating.",
+          "Perth's styling of Burberry is next level.",
+          "The brand designs shine even more on Perth.",
+          "Perth and Burberry outfits are a perfect match."
+        ],
+        th: [
+          "วิธีที่ Perth ใส่ชุด Burberry ทำให้ดีไซน์ที่สวยอยู่แล้วยิ่งน่าดึงดูด",
+          "Perth ยกระดับชิ้นงาน Burberry ด้วยการมีอยู่ของเขา",
+          "ชอบที่ Perth สไตล์ชุด Burberry",
+          "Perth ทำให้ชุด Burberry ดูดีขึ้นอีก",
+          "ดีไซน์ Burberry ดูสวยงามบน Perth",
+          "Perth ทำให้ชิ้นงาน Burberry มีชีวิต",
+          "วิธีที่ Perth ใส่ Burberry น่าดึงดูดมาก",
+          "การสไตล์ Burberry ของ Perth ระดับสูง",
+          "ดีไซน์แบรนด์ยิ่งโดดเด่นบน Perth",
+          "Perth กับชุด Burberry เข้ากันสมบูรณ์แบบ"
+        ],
+        ja: [
+          "PerthがBurberryの衣装を着こなすと、すでに美しいデザインがさらに魅力的になる。",
+          "Perthは存在感でBurberryのピースを引き上げる。",
+          "PerthがBurberryデザインをスタイリングする様子が好き。",
+          "PerthはBurberryの衣装をさらに良く見せる。",
+          "BurberryのデザインがPerthで素晴らしく見える。",
+          "PerthはBurberryのピースに命を吹き込む。",
+          "PerthがBurberryを着る様子は魅力的。",
+          "PerthのBurberryスタイリングは次のレベル。",
+          "ブランドデザインがPerthでさらに輝く。",
+          "PerthとBurberryの衣装は完璧なマッチ。"
+        ],
+        ko: [
+          "Perth가 Burberry 의상을 입는 방식이 이미 아름다운 디자인을 더 매력적으로 만들어요.",
+          "Perth가 존재감으로 Burberry 피스를 올려요.",
+          "Perth가 Burberry 디자인을 스타일링하는 게 좋아요.",
+          "Perth가 Burberry 의상을 더 좋게 보이게 해요.",
+          "Burberry 디자인이 Perth에게 아름답게 보여요.",
+          "Perth가 Burberry 피스에 생명을 불어넣어요.",
+          "Perth가 Burberry를 입는 방식이 매력적이에요.",
+          "Perth의 Burberry 스타일링이 다음 레벨이에요.",
+          "브랜드 디자인이 Perth에게 더 빛나요.",
+          "Perth와 Burberry 의상이 완벽한 매치예요."
+        ],
+        zh: [
+          "Perth穿着Burberry的方式让原本就美的设计更吸引人。",
+          "Perth用他的存在感提升了Burberry单品。",
+          "喜欢Perth如何造型Burberry设计。",
+          "Perth让那些Burberry服装看起来更好。",
+          "Burberry设计穿在Perth身上很惊艳。",
+          "Perth让Burberry单品活了起来。",
+          "Perth穿Burberry的方式非常吸引人。",
+          "Perth的Burberry造型是另一个层次。",
+          "品牌设计在Perth身上更闪耀。",
+          "Perth和Burberry服装是完美搭配。"
+        ],
+        id: [
+          "Cara Perth memakai outfit Burberry membuat desain yang sudah indah semakin captivating.",
+          "Perth meninggikan pieces Burberry dengan presence-nya.",
+          "Suka bagaimana Perth men-style desain Burberry.",
+          "Perth membuat outfit Burberry terlihat lebih baik.",
+          "Desain Burberry terlihat stunning di Perth.",
+          "Perth membuat pieces Burberry hidup.",
+          "Bagaimana Perth memakai Burberry sangat captivating.",
+          "Styling Burberry Perth next level.",
+          "Desain brand bersinar lebih di Perth.",
+          "Perth dan outfit Burberry adalah match sempurna."
+        ],
+        es: [
+          "La forma en que Perth usa los outfits Burberry hace que los diseños ya hermosos sean aún más cautivadores.",
+          "Perth eleva las piezas Burberry con su presencia.",
+          "Me encanta cómo Perth estiliza los diseños Burberry.",
+          "Perth hace que esos outfits Burberry se vean aún mejor.",
+          "Los diseños Burberry se ven impresionantes en Perth.",
+          "Perth da vida a las piezas Burberry.",
+          "Cómo Perth usa Burberry es simplemente cautivador.",
+          "El styling de Burberry de Perth es de otro nivel.",
+          "Los diseños de la marca brillan aún más en Perth.",
+          "Perth y los outfits Burberry son un match perfecto."
+        ],
+        fr: [
+          "La façon dont Perth porte les outfits Burberry rend les designs déjà beaux encore plus captivants.",
+          "Perth élève les pièces Burberry avec sa présence.",
+          "J'adore comment Perth style les designs Burberry.",
+          "Perth fait que ces outfits Burberry ont l'air encore mieux.",
+          "Les designs Burberry ont l'air étonnants sur Perth.",
+          "Perth donne vie aux pièces Burberry.",
+          "Comment Perth porte Burberry est simplement captivant.",
+          "Le styling Burberry de Perth est d'un autre niveau.",
+          "Les designs de la marque brillent encore plus sur Perth.",
+          "Perth et les outfits Burberry sont un match parfait."
+        ]
+      },
+      vibe: {
+        en: [
+          "Perth has such a cool and attractive vibe.",
+          "Loving Perth's cool energy and magnetic presence.",
+          "Perth's vibe is so magnetic and captivating.",
+          "The cool factor of Perth is perfect here.",
+          "Perth pulls off cool so well every time.",
+          "That attractive vibe from Perth hits different.",
+          "Perth is cool as always and full of charisma.",
+          "Perth's charisma is strong and the vibe is unmatched.",
+          "Cool Perth makes such a strong impression.",
+          "Perth's vibe is captivating from start to finish."
+        ],
+        th: [
+          "Perth มีไวบ์ที่เท่และดึงดูดมาก",
+          "ชอบพลังเท่และเสน่ห์ของ Perth",
+          "ไวบ์ของ Perth ดึงดูดสุดๆ",
+          "ความเท่ของ Perth ในครั้งนี้ลงตัวมาก",
+          "Perth เท่ได้ดีมากทุกครั้ง",
+          "ไวบ์ดึงดูดของ Perth ดีมาก",
+          "Perth เท่เหมือนเดิมและมีคาแรคเตอร์ชัด",
+          "คาแรคเตอร์ของ Perth ชัดและไวบ์ไม่เหมือนใคร",
+          "Perth ที่เท่ทิ้งภาพลักษณ์แรงมาก",
+          "ไวบ์ของ Perth น่าสนใจตั้งแต่ต้นจนจบ"
+        ],
+        ja: [
+          "Perthのクールで魅力的な雰囲気が最高。",
+          "Perthのクールなエネルギーと存在感が好き。",
+          "Perthの雰囲気が磁力的で魅力的。",
+          "Perthのクールさが今回ぴったり。",
+          "Perthはクールをいつも上手く着こなす。",
+          "Perthの魅力的な雰囲気が特別。",
+          "Perthはいつものようにクールでカリスマがある。",
+          "Perthのカリスマが強くて雰囲気が比類ない。",
+          "クールなPerthは強い印象を残す。",
+          "Perthの雰囲気が最初から最後まで魅力的。"
+        ],
+        ko: [
+          "Perth는 쿨하고 매력적인 바이브가 있어요.",
+          "Perth의 쿨한 에너지와 존재감이 좋아요.",
+          "Perth의 바이브가 자석 같고 매력적이에요.",
+          "Perth의 쿨함이 이번엔 딱이에요.",
+          "Perth는 쿨을 매번 잘 소화해요.",
+          "Perth의 매력적인 바이브가 특별해요.",
+          "Perth는 언제나 쿨하고 카리스마가 있어요.",
+          "Perth의 카리스마가 강하고 바이브가 독보적이에요.",
+          "쿨한 Perth는 강한 인상을 남겨요.",
+          "Perth의 바이브가 처음부터 끝까지 매력적이에요."
+        ],
+        zh: [
+          "Perth有很酷很吸引人的感觉。",
+          "喜欢Perth的酷劲和气场。",
+          "Perth的气场很有吸引力。",
+          "Perth的酷这次刚刚好。",
+          "Perth每次都把酷演绎得很好。",
+          "Perth吸引人的感觉很特别。",
+          "Perth一如既往地酷而且很有魅力。",
+          "Perth的魅力很强，气场无人能比。",
+          "酷的Perth留下很强的印象。",
+          "Perth的感觉从头到尾都很抓人。"
+        ],
+        id: [
+          "Perth punya vibe yang keren dan menarik.",
+          "Suka energy keren dan presence Perth.",
+          "Vibe Perth sangat magnetik dan captivating.",
+          "Faktor keren Perth sempurna di sini.",
+          "Perth menarik cool dengan baik setiap kali.",
+          "Vibe menarik dari Perth beda banget.",
+          "Perth tetap cool dan penuh karisma.",
+          "Karisma Perth kuat dan vibe-nya unmatched.",
+          "Cool Perth bikin kesan yang kuat.",
+          "Vibe Perth captivating dari awal sampai akhir."
+        ],
+        es: [
+          "Perth tiene una vibra tan cool y atractiva.",
+          "Me encanta la energía cool y la presencia de Perth.",
+          "La vibra de Perth es tan magnética y cautivadora.",
+          "El factor cool de Perth es perfecto aquí.",
+          "Perth lleva el cool muy bien cada vez.",
+          "Esa vibra atractiva de Perth pega diferente.",
+          "Perth es cool como siempre y lleno de carisma.",
+          "El carisma de Perth es fuerte y la vibra es inigualable.",
+          "Cool Perth deja una impresión fuerte.",
+          "La vibra de Perth es cautivadora de principio a fin."
+        ],
+        fr: [
+          "Perth a une vibe tellement cool et attractive.",
+          "J'adore l'énergie cool et la présence de Perth.",
+          "La vibe de Perth est si magnétique et captivante.",
+          "Le facteur cool de Perth est parfait ici.",
+          "Perth assume le cool si bien à chaque fois.",
+          "Cette vibe attractive de Perth frappe différent.",
+          "Perth est cool comme toujours et plein de charisme.",
+          "Le charisme de Perth est fort et la vibe est incomparable.",
+          "Cool Perth laisse une forte impression.",
+          "La vibe de Perth est captivante du début à la fin."
+        ]
+      },
+      camera: {
+        en: [
+          "Perth looks so good on camera, every angle stands out.",
+          "Perth shines in every shot and angle.",
+          "Any camera angle and Perth looks outstanding.",
+          "Perth's presence on camera is always strong.",
+          "He looks amazing no matter the angle.",
+          "Perth elevates every frame and angle.",
+          "Every shot of Perth is captivating.",
+          "Perth looks perfect from every angle.",
+          "His camera presence is exceptional.",
+          "Perth stands out beautifully in every frame."
+        ],
+        th: [
+          "Perth ขึ้นรูปสวยมาก มุมไหนก็โดดเด่น",
+          "Perth โดดเด่นในทุกช็อตและทุกมุม",
+          "มุมกล้องไหน Perth ก็ดูโดดเด่น",
+          "การมีอยู่ของ Perth บนกล้องแข็งแรงเสมอ",
+          "เขาดูดีไม่ว่าจะมุมไหน",
+          "Perth ยกระดับทุกเฟรมและทุกมุม",
+          "ทุกช็อตของ Perth น่าดึงดูด",
+          "Perth ดูเพอร์เฟกต์จากทุกมุม",
+          "การมีอยู่บนกล้องของเขา exceptional",
+          "Perth โดดเด่นสวยงามในทุกเฟรม"
+        ],
+        ja: [
+          "Perthはカメラ映りが良く、どの角度でも目立つ。",
+          "Perthはどのショットと角度でも輝く。",
+          "どのカメラアングルでもPerthは際立つ。",
+          "Perthのカメラ前の存在感は常に強い。",
+          "どの角度でも彼は素晴らしく見える。",
+          "Perthはすべてのフレームと角度を引き上げる。",
+          "Perthのすべてのショットが魅力的。",
+          "Perthはどの角度から見ても完璧。",
+          "彼のカメラ前の存在感は特別。",
+          "Perthはすべてのフレームで美しく目立つ。"
+        ],
+        ko: [
+          "Perth는 카메라에 잘 나오고 어느 각도든 돋보여요.",
+          "Perth는 모든 샷과 각도에서 빛나요.",
+          "어떤 카메라 각도든 Perth는 돋보여요.",
+          "Perth의 카메라 앞 존재감은 항상 강해요.",
+          "어느 각도든 그는 멋져 보여요.",
+          "Perth는 모든 프레임과 각도를 올려요.",
+          "Perth의 모든 샷이 매력적이에요.",
+          "Perth는 어느 각도에서나 완벽해요.",
+          "그의 카메라 존재감은 특별해요.",
+          "Perth는 모든 프레임에서 아름답게 돋보여요."
+        ],
+        zh: [
+          "Perth上镜很好看，每个角度都很突出。",
+          "Perth在每个镜头和角度都闪耀。",
+          "任何拍摄角度Perth都很出色。",
+          "Perth在镜头前的存在感一直很强。",
+          "无论什么角度他看起来都很棒。",
+          "Perth提升了每个画面和角度。",
+          "Perth的每个镜头都很吸引人。",
+          "Perth从每个角度看起来都很完美。",
+          "他的镜头存在感很出色。",
+          "Perth在每个画面中都美丽地突出。"
+        ],
+        id: [
+          "Perth terlihat sangat baik di kamera, setiap sudut menonjol.",
+          "Perth bersinar di setiap shot dan sudut.",
+          "Sudut kamera mana pun Perth terlihat luar biasa.",
+          "Kehadiran Perth di kamera selalu kuat.",
+          "Dia terlihat luar biasa dari sudut mana pun.",
+          "Perth meninggikan setiap frame dan sudut.",
+          "Setiap shot Perth sangat captivating.",
+          "Perth terlihat sempurna dari setiap sudut.",
+          "Kehadiran kameranya exceptional.",
+          "Perth menonjol indah di setiap frame."
+        ],
+        es: [
+          "Perth se ve tan bien en cámara, cada ángulo destaca.",
+          "Perth brilla en cada toma y ángulo.",
+          "Cualquier ángulo de cámara y Perth se ve sobresaliente.",
+          "La presencia de Perth en cámara es siempre fuerte.",
+          "Se ve increíble sin importar el ángulo.",
+          "Perth eleva cada frame y ángulo.",
+          "Cada toma de Perth es cautivadora.",
+          "Perth se ve perfecto desde cada ángulo.",
+          "Su presencia en cámara es excepcional.",
+          "Perth destaca bellamente en cada frame."
+        ],
+        fr: [
+          "Perth a l'air si bien à la caméra, chaque angle se démarque.",
+          "Perth brille dans chaque plan et angle.",
+          "N'importe quel angle de caméra et Perth se démarque.",
+          "La présence de Perth à la caméra est toujours forte.",
+          "Il a l'air incroyable peu importe l'angle.",
+          "Perth élève chaque cadre et angle.",
+          "Chaque plan de Perth est captivant.",
+          "Perth a l'air parfait sous chaque angle.",
+          "Sa présence caméra est exceptionnelle.",
+          "Perth se démarque magnifiquement dans chaque cadre."
+        ]
+      },
+      outfitAura: {
+        en: [
+          "The outfit on Perth looks really good, his aura when wearing it is strong.",
+          "Loving the styling and Perth's presence in the outfit.",
+          "Perth's outfit is on point and his aura shines through.",
+          "That outfit suits Perth well and elevates his presence.",
+          "The fashion direction for Perth is excellent with great aura.",
+          "Perth's look and outfit feel polished with strong presence.",
+          "Great outfit choice, Perth's aura is captivating.",
+          "The wardrobe elevates the event and Perth's aura.",
+          "Perth wears that outfit so well with strong presence.",
+          "Stylish outfit and powerful aura from Perth."
+        ],
+        th: [
+          "ชุดของ Perth ดูดีมาก เทพท่าเมื่อใส่ชุดแข็งแรง",
+          "ชอบสไตล์และการมีอยู่ของ Perth ในชุด",
+          "ชุดของ Perth เป๊ะและออร่าโดดเด่น",
+          "ชุดนี้เข้ากับ Perth ดีและยกระดับการมีอยู่",
+          "ทิศทางแฟชั่นของ Perth ยอดเยี่ยมกับออร่าดี",
+          "ลุคและชุดของ Perth ดูแพงกับการมีอยู่แข็งแรง",
+          "การเลือกชุดดี ออร่าของ Perth น่าดึงดูด",
+          "ตู้เสื้อผ้ายกระดับงานและออร่าของ Perth",
+          "Perth ใส่ชุดนี้ได้ดีกับการมีอยู่แข็งแรง",
+          "ชุดสวยและออร่าแรงจาก Perth"
+        ],
+        ja: [
+          "Perthの衣装がとても良く、着ている時のオーラが強い。",
+          "スタイリングとPerthの衣装での存在感が好き。",
+          "Perthの衣装はぴったりでオーラが輝く。",
+          "その衣装がPerthによく似合い存在感を上げる。",
+          "Perthのファッション方向性は素晴らしくオーラが良い。",
+          "Perthのルックと衣装は洗練され存在感が強い。",
+          "良い衣装選び、Perthのオーラが魅力的。",
+          "ワードローブがイベントとPerthのオーラを上げる。",
+          "Perthがその衣装を上手く着こなし存在感が強い。",
+          "スタイリッシュな衣装と強力なオーラのPerth。"
+        ],
+        ko: [
+          "Perth 옷차림이 정말 좋고 입을 때의 아우라가 강해요.",
+          "스타일링과 Perth의 의상에서의 존재감이 좋아요.",
+          "Perth 의상이 딱이고 아우라가 빛나요.",
+          "그 의상이 Perth에게 잘 어울리고 존재감을 올려요.",
+          "Perth 패션 디렉션이 훌륭하고 아우라가 좋아요.",
+          "Perth 룩과 의상이 세련되고 존재감이 강해요.",
+          "좋은 의상 선택, Perth의 아우라가 매력적이에요.",
+          "워드로브가 이벤트와 Perth의 아우라를 올려요.",
+          "Perth가 그 의상을 잘 소화하고 존재감이 강해요.",
+          "스타일리시한 의상과 강력한 아우라의 Perth."
+        ],
+        zh: [
+          "Perth的造型很好看，穿上时的气场很强。",
+          "喜欢造型和Perth在服装中的存在感。",
+          "Perth的服装到位，气场闪耀。",
+          "这套衣服很适合Perth，提升了存在感。",
+          "Perth的时尚方向很棒，气场很好。",
+          "Perth的造型和服装很精致，存在感强。",
+          "很好的服装选择，Perth的气场很吸引人。",
+          "造型提升了活动，Perth的气场也很好。",
+          "Perth把这套衣服穿得很好，存在感强。",
+          "有风格的造型和强大的气场来自Perth。"
+        ],
+        id: [
+          "Outfit Perth kelihatan bagus banget, aura saat memakainya kuat.",
+          "Suka styling dan presence Perth di outfit.",
+          "Outfit Perth on point dan auranya bersinar.",
+          "Outfit itu cocok di Perth dan meninggikan presence.",
+          "Arah fashion Perth excellent dengan aura bagus.",
+          "Look dan outfit Perth terasa polished dengan presence kuat.",
+          "Pilihan outfit bagus, aura Perth captivating.",
+          "Wardrobe meninggikan acara dan aura Perth.",
+          "Perth memakai outfit itu dengan baik dengan presence kuat.",
+          "Outfit stylish dan aura kuat dari Perth."
+        ],
+        es: [
+          "El outfit de Perth se ve muy bien, su aura al usarlo es fuerte.",
+          "Me encanta el styling y la presencia de Perth en el outfit.",
+          "El outfit de Perth está on point y su aura brilla.",
+          "Ese outfit le queda bien a Perth y eleva su presencia.",
+          "La dirección de moda para Perth es excelente con gran aura.",
+          "El look y outfit de Perth se sienten pulidos con fuerte presencia.",
+          "Gran elección de outfit, el aura de Perth es cautivadora.",
+          "El guardarropa eleva el evento y el aura de Perth.",
+          "Perth lleva ese outfit muy bien con fuerte presencia.",
+          "Outfit con estilo y aura poderosa de Perth."
+        ],
+        fr: [
+          "L'outfit de Perth a l'air vraiment bien, son aura en le portant est forte.",
+          "J'adore le styling et la présence de Perth dans l'outfit.",
+          "L'outfit de Perth est on point et son aura brille.",
+          "Cet outfit va bien à Perth et élève sa présence.",
+          "La direction mode pour Perth est excellente avec une grande aura.",
+          "Le look et l'outfit de Perth semblent soignés avec une forte présence.",
+          "Bon choix d'outfit, l'aura de Perth est captivante.",
+          "La garde-robe élève l'événement et l'aura de Perth.",
+          "Perth porte cet outfit très bien avec une forte présence.",
+          "Outfit stylé et aura puissante de Perth."
+        ]
+      },
+      brandSpirit: {
+        en: [
+          "Perth embodies the classic, modern and elegant spirit of Burberry.",
+          "He perfectly captures the classic modern elegance of the brand.",
+          "Perth represents the timeless yet modern Burberry spirit.",
+          "The classic and modern elegance of Burberry shines through Perth.",
+          "Perth carries the brand's elegant classic modern vibe.",
+          "He embodies Burberry's signature classic modern style.",
+          "Perth brings out the elegant classic spirit of Burberry.",
+          "The brand's classic modern elegance is alive in Perth.",
+          "Perth is the perfect embodiment of Burberry's spirit.",
+          "Classic, modern, elegant – Perth nails the Burberry essence."
+        ],
+        th: [
+          "Perth แสดงออกถึงจิตวิญญาณคลาสสิก ทันสมัย และสง่างามของ Burberry",
+          "เขาจับความสง่างามคลาสสิกทันสมัยของแบรนด์ได้อย่างสมบูรณ์",
+          "Perth เป็นตัวแทนของจิตวิญญาณ Burberry ที่เหนือกาลเวลาแต่ทันสมัย",
+          "ความสง่างามคลาสสิกและทันสมัยของ Burberry โดดเด่นผ่าน Perth",
+          "Perth นำพาไวบ์สง่างามคลาสสิกทันสมัยของแบรนด์",
+          "เขาแสดงออกถึงสไตล์คลาสสิกทันสมัยที่เป็นเอกลักษณ์ของ Burberry",
+          "Perth ดึงจิตวิญญาณสง่างามคลาสสิกของ Burberry ออกมา",
+          "ความสง่างามคลาสสิกทันสมัยของแบรนด์มีชีวิตใน Perth",
+          "Perth คือการเป็นตัวแทนที่สมบูรณ์ของจิตวิญญาณ Burberry",
+          "คลาสสิก ทันสมัย สง่างาม – Perth จับแก่นของ Burberry ได้"
+        ],
+        ja: [
+          "PerthはBurberryのクラシック、モダンでエレガントな精神を体現している。",
+          "彼はブランドのクラシックモダンなエレガンスを完璧に捉えている。",
+          "Perthは時代を超えたモダンなBurberryの精神を代表する。",
+          "BurberryのクラシックとモダンなエレガンスがPerthを通じて輝く。",
+          "Perthはブランドのエレガントなクラシックモダンな雰囲気を運ぶ。",
+          "彼はBurberryのシグネチャークラシックモダンスタイルを体現する。",
+          "PerthはBurberryのエレガントなクラシック精神を引き出す。",
+          "ブランドのクラシックモダンなエレガンスがPerthで生きている。",
+          "PerthはBurberryの精神の完璧な体現。",
+          "クラシック、モダン、エレガント – PerthはBurberryの本質を掴む。"
+        ],
+        ko: [
+          "Perth는 Burberry의 클래식하고 모던하며 우아한 정신을 구현해요.",
+          "그는 브랜드의 클래식 모던 우아함을 완벽하게 포착해요.",
+          "Perth는 시대를 초월한 모던한 Burberry 정신을 대표해요.",
+          "Burberry의 클래식하고 모던한 우아함이 Perth를 통해 빛나요.",
+          "Perth는 브랜드의 우아한 클래식 모던 바이브를 전달해요.",
+          "그는 Burberry의 시그니처 클래식 모던 스타일을 구현해요.",
+          "Perth는 Burberry의 우아한 클래식 정신을 끌어내요.",
+          "브랜드의 클래식 모던 우아함이 Perth에서 살아 있어요.",
+          "Perth는 Burberry 정신의 완벽한 구현이에요.",
+          "클래식, 모던, 우아함 – Perth가 Burberry의 본질을 잡아요."
+        ],
+        zh: [
+          "Perth体现了Burberry经典、现代和优雅的精神。",
+          "他完美捕捉了品牌的经典现代优雅。",
+          "Perth代表了永恒却现代的Burberry精神。",
+          "Burberry的经典和现代优雅通过Perth闪耀。",
+          "Perth带着品牌优雅的经典现代感觉。",
+          "他体现了Burberry标志性的经典现代风格。",
+          "Perth带出了Burberry优雅的经典精神。",
+          "品牌的经典现代优雅在Perth身上活了起来。",
+          "Perth是Burberry精神的完美体现。",
+          "经典、现代、优雅——Perth抓住了Burberry的本质。"
+        ],
+        id: [
+          "Perth mewujudkan semangat klasik, modern dan elegan dari Burberry.",
+          "Dia sempurna menangkap keanggunan klasik modern brand.",
+          "Perth mewakili semangat Burberry yang timeless namun modern.",
+          "Keanggunan klasik dan modern Burberry bersinar melalui Perth.",
+          "Perth membawa vibe elegan klasik modern brand.",
+          "Dia mewujudkan gaya klasik modern khas Burberry.",
+          "Perth mengeluarkan semangat elegan klasik Burberry.",
+          "Keanggunan klasik modern brand hidup di Perth.",
+          "Perth adalah perwujudan sempurna semangat Burberry.",
+          "Klasik, modern, elegan – Perth menangkap esensi Burberry."
+        ],
+        es: [
+          "Perth encarna el espíritu clásico, moderno y elegante de Burberry.",
+          "Captura perfectamente la elegancia clásica moderna de la marca.",
+          "Perth representa el espíritu atemporal pero moderno de Burberry.",
+          "La elegancia clásica y moderna de Burberry brilla a través de Perth.",
+          "Perth lleva la vibe elegante clásica moderna de la marca.",
+          "Encara el estilo clásico moderno característico de Burberry.",
+          "Perth saca el espíritu elegante clásico de Burberry.",
+          "La elegancia clásica moderna de la marca está viva en Perth.",
+          "Perth es la perfecta encarnación del espíritu de Burberry.",
+          "Clásico, moderno, elegante – Perth clava la esencia de Burberry."
+        ],
+        fr: [
+          "Perth incarne l'esprit classique, moderne et élégant de Burberry.",
+          "Il capture parfaitement l'élégance classique moderne de la marque.",
+          "Perth représente l'esprit intemporel mais moderne de Burberry.",
+          "L'élégance classique et moderne de Burberry brille à travers Perth.",
+          "Perth porte la vibe élégante classique moderne de la marque.",
+          "Il incarne le style classique moderne signature de Burberry.",
+          "Perth fait ressortir l'esprit élégant classique de Burberry.",
+          "L'élégance classique moderne de la marque est vivante en Perth.",
+          "Perth est l'incarnation parfaite de l'esprit de Burberry.",
+          "Classique, moderne, élégant – Perth saisit l'essence de Burberry."
+        ]
+      },
+      professional: {
+        en: [
+          "Perth has a confident aura, natural and professional communication at the event.",
+          "His posture is confident and he communicates professionally.",
+          "Perth's confident presence and natural professional talk shine.",
+          "He carries himself confidently and communicates professionally.",
+          "Confident aura and professional communication from Perth.",
+          "Perth's natural confidence and professional demeanor are great.",
+          "He looks confident and communicates naturally and professionally.",
+          "Perth's professional presence and confident communication stand out.",
+          "Confident and professional in every interaction.",
+          "Perth brings confidence and professionalism to the event."
+        ],
+        th: [
+          "Perth มีออร่ามั่นใจ การสื่อสารเป็นธรรมชาติและมืออาชีพในงาน",
+          "ท่าทางมั่นใจและสื่อสารอย่างมืออาชีพ",
+          "การมีอยู่มั่นใจและการพูดมืออาชีพธรรมชาติของ Perth โดดเด่น",
+          "เขาแสดงตัวมั่นใจและสื่อสารอย่างมืออาชีพ",
+          "ออร่ามั่นใจและการสื่อสารมืออาชีพจาก Perth",
+          "ความมั่นใจธรรมชาติและท่าทางมืออาชีพของ Perth ดีมาก",
+          "เขาดูมั่นใจและสื่อสารอย่างเป็นธรรมชาติและมืออาชีพ",
+          "การมีอยู่มืออาชีพและการสื่อสารมั่นใจของ Perth โดดเด่น",
+          "มั่นใจและมืออาชีพในทุกปฏิสัมพันธ์",
+          "Perth นำความมั่นใจและความเป็นมืออาชีพมาสู่งาน"
+        ],
+        ja: [
+          "Perthは自信のあるオーラを持ち、イベントで自然でプロフェッショナルなコミュニケーション。",
+          "彼の姿勢は自信がありプロフェッショナルにコミュニケーションする。",
+          "Perthの自信のある存在感と自然なプロフェッショナルな話し方が輝く。",
+          "彼は自信を持って振る舞いプロフェッショナルにコミュニケーションする。",
+          "自信のあるオーラとプロフェッショナルなコミュニケーションのPerth。",
+          "Perthの自然な自信とプロフェッショナルな態度が素晴らしい。",
+          "彼は自信があり自然でプロフェッショナルにコミュニケーションする。",
+          "Perthのプロフェッショナルな存在感と自信のあるコミュニケーションが目立つ。",
+          "すべてのやり取りで自信がありプロフェッショナル。",
+          "Perthはイベントに自信とプロフェッショナリズムをもたらす。"
+        ],
+        ko: [
+          "Perth는 자신감 있는 아우라를 가지고 이벤트에서 자연스럽고 프로페셔널한 소통을 해요.",
+          "그의 자세는 자신감 있고 프로페셔널하게 소통해요.",
+          "Perth의 자신감 있는 존재감과 자연스러운 프로페셔널 말이 빛나요.",
+          "그는 자신감 있게 행동하고 프로페셔널하게 소통해요.",
+          "자신감 있는 아우라와 프로페셔널한 소통의 Perth.",
+          "Perth의 자연스러운 자신감과 프로페셔널한 태도가 훌륭해요.",
+          "그는 자신감 있고 자연스럽고 프로페셔널하게 소통해요.",
+          "Perth의 프로페셔널 존재감과 자신감 있는 소통이 돋보여요.",
+          "모든 상호작용에서 자신감 있고 프로페셔널해요.",
+          "Perth가 이벤트에 자신감과 프로페셔널리즘을 가져와요."
+        ],
+        zh: [
+          "Perth有自信的气场，在活动中自然专业地沟通。",
+          "他的姿态自信，沟通专业。",
+          "Perth自信的存在感和自然专业的谈话闪耀。",
+          "他自信地展现自己，专业地沟通。",
+          "自信的气场和专业的沟通来自Perth。",
+          "Perth自然的自信和专业的举止很好。",
+          "他看起来自信，自然专业地沟通。",
+          "Perth的专业存在感和自信的沟通很突出。",
+          "在每次互动中自信又专业。",
+          "Perth为活动带来自信和专业。"
+        ],
+        id: [
+          "Perth punya aura percaya diri, komunikasi alami dan profesional di acara.",
+          "Posturnya percaya diri dan dia berkomunikasi secara profesional.",
+          "Kehadiran percaya diri Perth dan pembicaraan profesional alami bersinar.",
+          "Dia membawa diri dengan percaya diri dan berkomunikasi secara profesional.",
+          "Aura percaya diri dan komunikasi profesional dari Perth.",
+          "Kepercayaan diri alami dan sikap profesional Perth bagus.",
+          "Dia terlihat percaya diri dan berkomunikasi secara alami dan profesional.",
+          "Kehadiran profesional Perth dan komunikasi percaya diri menonjol.",
+          "Percaya diri dan profesional di setiap interaksi.",
+          "Perth membawa kepercayaan diri dan profesionalisme ke acara."
+        ],
+        es: [
+          "Perth tiene un aura confiada, comunicación natural y profesional en el evento.",
+          "Su postura es confiada y se comunica profesionalmente.",
+          "La presencia confiada de Perth y su habla profesional natural brillan.",
+          "Se porta con confianza y se comunica profesionalmente.",
+          "Aura confiada y comunicación profesional de Perth.",
+          "La confianza natural y el comportamiento profesional de Perth son geniales.",
+          "Se ve confiado y se comunica de forma natural y profesional.",
+          "La presencia profesional de Perth y la comunicación confiada destacan.",
+          "Confiado y profesional en cada interacción.",
+          "Perth trae confianza y profesionalismo al evento."
+        ],
+        fr: [
+          "Perth a une aura confiante, une communication naturelle et professionnelle à l'événement.",
+          "Sa posture est confiante et il communique professionnellement.",
+          "La présence confiante de Perth et son discours professionnel naturel brillent.",
+          "Il se comporte avec confiance et communique professionnellement.",
+          "Aura confiante et communication professionnelle de Perth.",
+          "La confiance naturelle et le comportement professionnel de Perth sont géniaux.",
+          "Il a l'air confiant et communique de manière naturelle et professionnelle.",
+          "La présence professionnelle de Perth et la communication confiante se démarquent.",
+          "Confiant et professionnel dans chaque interaction.",
+          "Perth apporte confiance et professionnalisme à l'événement."
+        ]
+      },
+      refinedStyle: {
+        en: [
+          "Perth's style is becoming more refined and diverse.",
+          "Loving how Perth's style keeps evolving with sophistication.",
+          "Perth's fashion sense is increasingly refined and varied.",
+          "His style grows more elegant and diverse each time.",
+          "Perth showcases a more refined and versatile style.",
+          "The sophistication and diversity in Perth's style stand out.",
+          "Perth's evolving style is more refined and multi-dimensional.",
+          "He brings refined and diverse fashion choices.",
+          "Perth's style is maturing with elegance and variety.",
+          "Increasingly refined and diverse style from Perth."
+        ],
+        th: [
+          "สไตล์ของ Perth ยิ่งละเอียดและหลากหลายขึ้น",
+          "ชอบที่สไตล์ของ Perth พัฒนาขึ้นด้วยความสง่างาม",
+          "เซนส์แฟชั่นของ Perth ยิ่งละเอียดและหลากหลาย",
+          "สไตล์ของเขายิ่งสง่างามและหลากหลายทุกครั้ง",
+          "Perth แสดงสไตล์ที่ละเอียดและหลากหลายมากขึ้น",
+          "ความละเอียดและความหลากหลายในสไตล์ของ Perth โดดเด่น",
+          "สไตล์ที่พัฒนาของ Perth ละเอียดและหลายมิติมากขึ้น",
+          "เขานำตัวเลือกแฟชั่นที่ละเอียดและหลากหลาย",
+          "สไตล์ของ Perth กำลังเติบโตด้วยความสง่างามและความหลากหลาย",
+          "สไตล์ที่ละเอียดและหลากหลายมากขึ้นจาก Perth"
+        ],
+        ja: [
+          "Perthのスタイルはますます洗練され多様になっている。",
+          "Perthのスタイルが洗練されながら進化する様子が好き。",
+          "Perthのファッションセンスはますます洗練され多様。",
+          "彼のスタイルは毎回よりエレガントで多様になる。",
+          "Perthはより洗練された多才なスタイルを披露する。",
+          "Perthのスタイルの洗練さと多様性が際立つ。",
+          "Perthの進化するスタイルはより洗練され多次元。",
+          "彼は洗練された多様なファッション選択をもたらす。",
+          "Perthのスタイルはエレガンスと多様性で成熟している。",
+          "ますます洗練され多様なスタイルのPerth。"
+        ],
+        ko: [
+          "Perth의 스타일이 점점 더 세련되고 다양해지고 있어요.",
+          "Perth의 스타일이 세련되게 진화하는 게 좋아요.",
+          "Perth의 패션 감각이 점점 세련되고 다양해요.",
+          "그의 스타일이 매번 더 우아하고 다양해져요.",
+          "Perth가 더 세련되고 다재다능한 스타일을 보여줘요.",
+          "Perth 스타일의 세련됨과 다양성이 돋보여요.",
+          "Perth의 진화하는 스타일이 더 세련되고 다차원적이에요.",
+          "그가 세련되고 다양한 패션 선택을 가져와요.",
+          "Perth의 스타일이 우아함과 다양성으로 성숙해지고 있어요.",
+          "점점 더 세련되고 다양한 스타일의 Perth."
+        ],
+        zh: [
+          "Perth的风格越来越精致和多样。",
+          "喜欢Perth的风格如何以精致的方式不断进化。",
+          "Perth的时尚感越来越精致多样。",
+          "他的风格每次都更优雅更多样。",
+          "Perth展示了更精致多变的风格。",
+          "Perth风格中的精致和多样性很突出。",
+          "Perth不断进化的风格更精致多维度。",
+          "他带来精致多样的时尚选择。",
+          "Perth的风格正在以优雅和多样性成熟。",
+          "越来越精致多样的风格来自Perth。"
+        ],
+        id: [
+          "Style Perth semakin refined dan beragam.",
+          "Suka bagaimana style Perth terus berkembang dengan sophistication.",
+          "Fashion sense Perth semakin refined dan varied.",
+          "Stylenya semakin elegan dan diverse setiap kali.",
+          "Perth menampilkan style yang lebih refined dan versatile.",
+          "Sophistication dan diversity di style Perth menonjol.",
+          "Style berkembang Perth lebih refined dan multi-dimensional.",
+          "Dia membawa pilihan fashion yang refined dan diverse.",
+          "Style Perth maturing dengan elegance dan variety.",
+          "Style yang semakin refined dan diverse dari Perth."
+        ],
+        es: [
+          "El estilo de Perth se está volviendo más refinado y diverso.",
+          "Me encanta cómo el estilo de Perth sigue evolucionando con sofisticación.",
+          "El sentido de moda de Perth es cada vez más refinado y variado.",
+          "Su estilo crece más elegante y diverso cada vez.",
+          "Perth muestra un estilo más refinado y versátil.",
+          "La sofisticación y diversidad en el estilo de Perth destacan.",
+          "El estilo en evolución de Perth es más refinado y multidimensional.",
+          "Trae elecciones de moda refinadas y diversas.",
+          "El estilo de Perth está madurando con elegancia y variedad.",
+          "Estilo cada vez más refinado y diverso de Perth."
+        ],
+        fr: [
+          "Le style de Perth devient plus raffiné et diversifié.",
+          "J'adore comment le style de Perth continue d'évoluer avec sophistication.",
+          "Le sens de la mode de Perth est de plus en plus raffiné et varié.",
+          "Son style devient plus élégant et diversifié à chaque fois.",
+          "Perth montre un style plus raffiné et polyvalent.",
+          "La sophistication et la diversité dans le style de Perth se démarquent.",
+          "Le style évolutif de Perth est plus raffiné et multidimensionnel.",
+          "Il apporte des choix de mode raffinés et diversifiés.",
+          "Le style de Perth mûrit avec élégance et variété.",
+          "Style de plus en plus raffiné et diversifié de Perth."
+        ]
+      }
+    };
+
+    const languages = ["en", "th", "ja", "ko", "zh", "id", "es", "fr"];
+    const topicKeys = Object.keys(topics);
+
+    const FIXED_ENDING = "\n\nPERTH X BURBERRY WINTER\n\n#BurberryBeautyxPerth\n#PerthTanapon";
+
+    let history = new Set();
+    let copyCount = 0;
+
+    function loadState() {
+      try {
+        const savedCount = localStorage.getItem("perth_burberry_comment_count");
+        if (savedCount !== null) copyCount = parseInt(savedCount, 10) || 0;
+
+        const savedHistory = localStorage.getItem("perth_burberry_comment_history");
+        if (savedHistory) {
+          const arr = JSON.parse(savedHistory);
+          if (Array.isArray(arr)) history = new Set(arr);
+        }
+      } catch (e) {}
+      updateCounter();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem("perth_burberry_comment_count", String(copyCount));
+        const arr = Array.from(history).slice(-5000);
+        localStorage.setItem("perth_burberry_comment_history", JSON.stringify(arr));
+      } catch (e) {}
+    }
+
+    function updateCounter() {
+      document.getElementById("counter").textContent = `Đã copy: ${copyCount} comment`;
+    }
+
+    function generateOneComment() {
+      const topic = topicKeys[Math.floor(Math.random() * topicKeys.length)];
+      const lang = languages[Math.floor(Math.random() * languages.length)];
+      const pool = topics[topic][lang];
+
+      let base = pool[Math.floor(Math.random() * pool.length)];
+
+      const prefixes = {
+        en: ["", "Really ", "Honestly ", "Just ", "Still "],
+        th: ["", "จริงๆ ", "จริงๆ แล้ว ", "ยังคง ", ""],
+        ja: ["", "本当に", "やっぱり", ""],
+        ko: ["", "정말 ", "솔직히 ", ""],
+        zh: ["", "真的", "确实", ""],
+        id: ["", "Benar-benar ", "Jujur ", ""],
+        es: ["", "De verdad ", "Honestamente ", ""],
+        fr: ["", "Vraiment ", "Honnêtement ", ""]
+      };
+
+      const prefixPool = prefixes[lang] || [""];
+      const prefix = prefixPool[Math.floor(Math.random() * prefixPool.length)];
+      if (prefix && !base.toLowerCase().startsWith(prefix.trim().toLowerCase())) {
+        base = prefix + base.charAt(0).toLowerCase() + base.slice(1);
+      }
+
+      let full = base.trim() + FIXED_ENDING;
+
+      if (full.length > 280) {
+        const maxBase = 280 - FIXED_ENDING.length - 5;
+        base = base.substring(0, maxBase).trim();
+        full = base + FIXED_ENDING;
+      }
+
+      return full;
+    }
+
+    function getUniqueComment(maxTries = 40) {
+      for (let i = 0; i < maxTries; i++) {
+        const c = generateOneComment();
+        if (!history.has(c)) {
+          return c;
+        }
+      }
+      let c = generateOneComment();
+      let suffix = " ";
+      while (history.has(c + suffix) && suffix.length < 10) {
+        suffix += ".";
+      }
+      return c + suffix;
+    }
+
+    function showToast(msg, success = false) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.className = "toast" + (success ? " success" : "");
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function showPreview(text) {
+      const box = document.getElementById("preview");
+      box.textContent = text;
+      box.classList.remove("empty");
+    }
+
+    async function copyToClipboard(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          return true;
+        } catch (err) {
+          document.body.removeChild(ta);
+          return false;
+        }
+      }
+    }
+
+    async function handleGenerateAndCopy() {
+      const comment = getUniqueComment();
+      history.add(comment);
+      const ok = await copyToClipboard(comment);
+      if (ok) {
+        copyCount++;
+        saveState();
+        updateCounter();
+        showPreview(comment);
+        showToast("Đã sao chép comment", true);
+      } else {
+        showToast("Không thể sao chép. Hãy thử lại.");
+      }
+    }
+
+    async function handleGenerateAndPost() {
+      const comment = getUniqueComment();
+      history.add(comment);
+      copyCount++;
+      saveState();
+      updateCounter();
+      showPreview(comment);
+
+      await copyToClipboard(comment);
+
+      const url = "https://x.com/intent/tweet?text=" + encodeURIComponent(comment);
+      window.open(url, "_blank");
+
+      showToast("Đã tạo & mở X", true);
+    }
+
+    document.getElementById("btnGenerate").addEventListener("click", handleGenerateAndCopy);
+    document.getElementById("btnPost").addEventListener("click", handleGenerateAndPost);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space" || e.key === " ") {
+        if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+        e.preventDefault();
+        handleGenerateAndPost();
+      }
+    });
+
+    loadState();
+  </script>
+</body>
+</html>
